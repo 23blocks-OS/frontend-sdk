@@ -62,7 +62,8 @@ export interface GroupsService {
   listDeleted(params?: ListGroupsParams): Promise<PageResult<Group>>;
 
   /**
-   * Add a member to a group
+   * Add a member to a group (PUT /groups/:id/users/:userId).
+   * Requires a group admin or a tenant admin (admin:write).
    * @param uniqueId - Unique ID of the group
    * @param memberId - ID of the member to add
    * @returns The updated Group record
@@ -70,7 +71,8 @@ export interface GroupsService {
   addMember(uniqueId: string, memberId: string): Promise<Group>;
 
   /**
-   * Remove a member from a group
+   * Remove a member from a group (DELETE /groups/:id/users/:userId).
+   * Requires a group admin or a tenant admin (admin:write).
    * @param uniqueId - Unique ID of the group
    * @param memberId - ID of the member to remove
    * @returns The updated Group record
@@ -158,17 +160,13 @@ export function createGroupsService(transport: Transport, _config: { apiKey: str
 
     async addMember(uniqueId: string, memberId: string): Promise<Group> {
       assertUuid(uniqueId, 'uniqueId');
-      const response = await transport.post<unknown>(`/groups/${uniqueId}/members`, {
-        groupmember: {
-            member_id: memberId,
-          },
-      });
+      const response = await transport.put<unknown>(`/groups/${uniqueId}/users/${memberId}`, {});
       return decodeOne(response, groupMapper);
     },
 
     async removeMember(uniqueId: string, memberId: string): Promise<Group> {
       assertUuid(uniqueId, 'uniqueId');
-      const response = await transport.delete<unknown>(`/groups/${uniqueId}/members/${memberId}`);
+      const response = await transport.delete<unknown>(`/groups/${uniqueId}/users/${memberId}`);
       return decodeOne(response, groupMapper);
     },
   };
