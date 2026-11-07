@@ -66,18 +66,18 @@ export interface GroupsService {
    * Requires a group admin or a tenant admin (admin:write).
    * @param uniqueId - Unique ID of the group
    * @param memberId - ID of the member to add
-   * @returns The updated Group record
+   * @returns Resolves on 204 (no body); fetch the member list again if you need it
    */
-  addMember(uniqueId: string, memberId: string): Promise<Group>;
+  addMember(uniqueId: string, memberId: string): Promise<void>;
 
   /**
    * Remove a member from a group (DELETE /groups/:id/users/:userId).
    * Requires a group admin or a tenant admin (admin:write).
    * @param uniqueId - Unique ID of the group
    * @param memberId - ID of the member to remove
-   * @returns The updated Group record
+   * @returns Resolves on 204 (no body)
    */
-  removeMember(uniqueId: string, memberId: string): Promise<Group>;
+  removeMember(uniqueId: string, memberId: string): Promise<void>;
 }
 
 export function createGroupsService(transport: Transport, _config: { apiKey: string }): GroupsService {
@@ -158,16 +158,14 @@ export function createGroupsService(transport: Transport, _config: { apiKey: str
       return decodePageResult(response, groupMapper);
     },
 
-    async addMember(uniqueId: string, memberId: string): Promise<Group> {
+    async addMember(uniqueId: string, memberId: string): Promise<void> {
       assertUuid(uniqueId, 'uniqueId');
-      const response = await transport.put<unknown>(`/groups/${uniqueId}/users/${memberId}`, {});
-      return decodeOne(response, groupMapper);
+      await transport.put<unknown>(`/groups/${uniqueId}/users/${memberId}`, {});
     },
 
-    async removeMember(uniqueId: string, memberId: string): Promise<Group> {
+    async removeMember(uniqueId: string, memberId: string): Promise<void> {
       assertUuid(uniqueId, 'uniqueId');
-      const response = await transport.delete<unknown>(`/groups/${uniqueId}/users/${memberId}`);
-      return decodeOne(response, groupMapper);
+      await transport.delete<unknown>(`/groups/${uniqueId}/users/${memberId}`);
     },
   };
 }
