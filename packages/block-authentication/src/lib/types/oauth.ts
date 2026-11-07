@@ -144,15 +144,20 @@ export interface DeviceVerificationRequest {
   userCode: string;
   /** The tenant's company url_id (routes to /apps/:url_id/device/verify). */
   companyUrlId: string;
-  /** Approve or deny the device. Omitted when not set (server default applies). */
-  action?: 'approve' | 'deny';
+  /** Approve or deny the device. Required: an invalid or missing value counts as a failed attempt on the code. */
+  action: 'approve' | 'deny';
 }
 
 /**
  * Device Verification Response
  */
 export interface DeviceVerificationResponse {
+  /** 'approved' or 'denied' */
   status: string;
+  userCode?: string;
+  /** Present when approved. */
+  clientId?: string;
+  message?: string;
 }
 
 /**

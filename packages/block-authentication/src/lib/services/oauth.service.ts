@@ -436,14 +436,23 @@ export function createOAuthService(transport: Transport, _config?: unknown): OAu
       try {
         // retry: false - a 429 here means too many wrong codes; the caller must wait.
         const response = await transport.post<{
-          data: { type: string; attributes: { status: string } };
+          data: {
+            type: string;
+            attributes: { status: string; user_code?: string; client_id?: string; message?: string };
+          };
         }>(
           `/apps/${encodeURIComponent(request.companyUrlId)}/device/verify`,
-          { user_code: request.userCode, action: request.action },
+          { user_code: request.userCode, action_type: request.action },
           { retry: false },
         );
 
-        return { status: response.data.attributes.status };
+        const attrs = response.data.attributes;
+        return {
+          status: attrs.status,
+          userCode: attrs.user_code,
+          clientId: attrs.client_id,
+          message: attrs.message,
+        };
       } catch (error) {
         throw toRateLimitError(error);
       }
