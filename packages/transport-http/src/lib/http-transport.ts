@@ -204,6 +204,13 @@ export function createHttpTransport(config: TransportConfig): Transport {
             logger.error(`✗ Error: ${JSON.stringify(errorBody)}`);
           }
 
+          // Surface rate-limit headers (seconds) so callers can back off
+          const retryAfter = Number(response.headers.get('retry-after'));
+          const rateLimitReset = Number(response.headers.get('ratelimit-reset'));
+          const rateLimitMeta: Record<string, number> = {};
+          if (Number.isFinite(retryAfter) && response.headers.get('retry-after')) rateLimitMeta.retryAfter = retryAfter;
+          if (Number.isFinite(rateLimitReset) && response.headers.get('ratelimit-reset')) rateLimitMeta.rateLimitReset = rateLimitReset;
+
           // Handle different error formats
           if (errorBody.errors && Array.isArray(errorBody.errors)) {
             const firstError = errorBody.errors[0];
@@ -213,7 +220,7 @@ export function createHttpTransport(config: TransportConfig): Transport {
                 message: (firstError as Record<string, unknown>).detail as string || (firstError as Record<string, unknown>).title as string || 'Request failed',
                 status: response.status,
                 source: ((firstError as Record<string, unknown>).source as Record<string, unknown>)?.pointer as string,
-                meta: { errors: errorBody.errors },
+                meta: { errors: errorBody.errors, ...rateLimitMeta },
                 requestId,
                 duration,
               });
@@ -222,7 +229,7 @@ export function createHttpTransport(config: TransportConfig): Transport {
               code: ErrorCodes.VALIDATION_ERROR,
               message: (errorBody.errors as string[]).join(', '),
               status: response.status,
-              meta: { errors: errorBody.errors, data: errorBody.data },
+              meta: { errors: errorBody.errors, data: errorBody.data, ...rateLimitMeta },
               requestId,
               duration,
             });
@@ -234,7 +241,7 @@ export function createHttpTransport(config: TransportConfig): Transport {
               code: ErrorCodes.VALIDATION_ERROR,
               message: (errors as string[]).join(', '),
               status: response.status,
-              meta: { errors, data: errorBody.data },
+              meta: { errors, data: errorBody.data, ...rateLimitMeta },
               requestId,
               duration,
             });
@@ -244,7 +251,7 @@ export function createHttpTransport(config: TransportConfig): Transport {
             code: (errorBody.error as string) || getErrorCodeFromStatus(response.status),
             message: (errorBody.message as string) || response.statusText || 'Request failed',
             status: response.status,
-            meta: errorBody,
+            meta: { ...errorBody, ...rateLimitMeta },
             requestId,
             duration,
           });
@@ -332,7 +339,7 @@ export function createHttpTransport(config: TransportConfig): Transport {
     };
 
     // Execute with retries if configured
-    if (retryConfig && retryConfig.maxRetries > 0) {
+    if (retryConfig && retryConfig.maxRetries > 0 && options?.retry !== false) {
       let lastError: Error = new Error('Unknown error');
 
       for (let attempt = 0; attempt <= retryConfig.maxRetries; attempt++) {
