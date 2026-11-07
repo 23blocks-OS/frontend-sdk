@@ -142,6 +142,10 @@ export interface DeviceAuthorizationResponse {
  */
 export interface DeviceVerificationRequest {
   userCode: string;
+  /** The tenant's company url_id (routes to /apps/:url_id/device/verify). */
+  companyUrlId: string;
+  /** Approve or deny the device. Omitted when not set (server default applies). */
+  action?: 'approve' | 'deny';
 }
 
 /**
@@ -156,6 +160,8 @@ export interface DeviceVerificationResponse {
  */
 export interface DeviceTokenPollRequest {
   deviceCode: string;
+  /** The tenant's company url_id (routes to /:url_id/oauth/token). */
+  companyUrlId: string;
   clientId?: string;
   /** Polling interval in seconds (from the authorize response). Defaults to 5. */
   interval?: number;

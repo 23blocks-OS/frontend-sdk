@@ -108,7 +108,8 @@ export interface OAuthService {
   authorizeDevice(request?: DeviceAuthorizationRequest): Promise<DeviceAuthorizationResponse>;
 
   /**
-   * Approve a device by its user code. Requires a signed-in user (Bearer token).
+   * Approve or deny a device by its user code. Requires a signed-in user (Bearer token).
+   * Rejects with code `rate_limited` (status 429, `meta.retryAfter` seconds) after too many wrong codes.
    *
    * @returns DeviceVerificationResponse with `status` ('approved').
    */
@@ -117,11 +118,31 @@ export interface OAuthService {
   /**
    * Poll `/oauth/token` until the user approves the device.
    * Waits `interval` seconds between polls, adds 5s on `slow_down`, and rejects with a
-   * BlockErrorException (code `access_denied`, `expired_token`, or `aborted`) when the flow ends.
+   * BlockErrorException (code `access_denied`, `expired_token`, `rate_limited`, or `aborted`) when the flow ends.
    *
    * @returns DeviceTokenResponse with `accessToken`, optional `refreshToken`, `tokenType`, `expiresIn`.
    */
   pollDeviceToken(request: DeviceTokenPollRequest): Promise<DeviceTokenResponse>;
+}
+
+/**
+ * Rewrap an HTTP 429 as a `rate_limited` error with `meta.retryAfter` (seconds).
+ * Uses Retry-After, then RateLimit-Reset, then 600s (the device-code attempt cap window).
+ */
+function toRateLimitError(error: unknown): unknown {
+  if (error instanceof BlockErrorException && error.status === 429) {
+    const meta = error.meta ?? {};
+    const retryAfter = (meta['retryAfter'] as number | undefined) ?? (meta['rateLimitReset'] as number | undefined) ?? 600;
+    return new BlockErrorException({
+      code: 'rate_limited',
+      message: 'Too many attempts. Try again later.',
+      status: 429,
+      meta: { ...meta, retryAfter },
+      requestId: error.requestId,
+      duration: error.duration,
+    });
+  }
+  return error;
 }
 
 /**
@@ -412,13 +433,20 @@ export function createOAuthService(transport: Transport, _config?: unknown): OAu
     },
 
     async verifyDevice(request: DeviceVerificationRequest): Promise<DeviceVerificationResponse> {
-      const response = await transport.post<{
-        data: { type: string; attributes: { status: string } };
-      }>('/device/verify', {
-        user_code: request.userCode,
-      });
+      try {
+        // retry: false - a 429 here means too many wrong codes; the caller must wait.
+        const response = await transport.post<{
+          data: { type: string; attributes: { status: string } };
+        }>(
+          `/apps/${encodeURIComponent(request.companyUrlId)}/device/verify`,
+          { user_code: request.userCode, action: request.action },
+          { retry: false },
+        );
 
-      return { status: response.data.attributes.status };
+        return { status: response.data.attributes.status };
+      } catch (error) {
+        throw toRateLimitError(error);
+      }
     },
 
     async pollDeviceToken(request: DeviceTokenPollRequest): Promise<DeviceTokenResponse> {
@@ -453,11 +481,15 @@ export function createOAuthService(transport: Transport, _config?: unknown): OAu
             refresh_token?: string;
             token_type: string;
             expires_in?: number;
-          }>('/oauth/token', {
-            grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
-            device_code: request.deviceCode,
-            client_id: request.clientId,
-          });
+          }>(
+            `/${encodeURIComponent(request.companyUrlId)}/oauth/token`,
+            {
+              grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+              device_code: request.deviceCode,
+              client_id: request.clientId,
+            },
+            { retry: false },
+          );
 
           return {
             accessToken: response.access_token,
@@ -473,7 +505,7 @@ export function createOAuthService(transport: Transport, _config?: unknown): OAu
               continue;
             }
           }
-          throw error;
+          throw toRateLimitError(error);
         }
       }
     },
