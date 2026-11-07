@@ -37,6 +37,11 @@ export interface RequestOptions {
    */
   responseType?: 'json' | 'stream';
   /**
+   * Set to false to disable the transport's automatic retries for this request
+   * (e.g. rate-limited endpoints where the caller must back off instead).
+   */
+  retry?: boolean;
+  /**
    * Override the transport's base URL for this request only.
    * Used for routing specific requests to different domains (e.g., SSE streaming).
    */
