@@ -1,3 +1,7 @@
+## 2.6.1 (2026-12-10)
+
+This was a version bump only for @23blocks/contracts to align it with other projects, there were no code changes.
+
 ## 2.6.0 (2026-12-10)
 
 ### 🚀 Features

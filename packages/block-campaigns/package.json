@@ -1,6 +1,6 @@
 {
   "name": "@23blocks/block-campaigns",
-  "version": "4.0.5",
+  "version": "4.0.6",
   "description": "Campaigns block for 23blocks SDK - marketing campaigns, media, landing pages, and audience management",
   "license": "Apache-2.0",
   "author": "23blocks <hello@23blocks.com>",

@@ -1,6 +1,6 @@
 {
   "name": "@23blocks/sdk",
-  "version": "18.8.0",
+  "version": "18.8.1",
   "description": "23blocks SDK - unified meta-package re-exporting all blocks and utilities",
   "license": "Apache-2.0",
   "author": "23blocks <hello@23blocks.com>",

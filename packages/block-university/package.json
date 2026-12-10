@@ -1,6 +1,6 @@
 {
   "name": "@23blocks/block-university",
-  "version": "4.0.5",
+  "version": "4.0.6",
   "description": "University block for 23blocks SDK - courses, lessons, enrollments, assignments, submissions",
   "license": "Apache-2.0",
   "author": "23blocks <hello@23blocks.com>",
