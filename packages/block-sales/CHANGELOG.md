@@ -1,3 +1,10 @@
+## 8.1.1 (2026-12-10)
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/jsonapi-codec to 3.3.6
+- Updated @23blocks/contracts to 2.6.0
+
 ## 8.1.0 (2026-10-28)
 
 ### 🚀 Features

@@ -1,3 +1,20 @@
+## 5.0.1 (2026-12-10)
+
+### 🩹 Fixes
+
+- **@23blocks/block-conversations:** group member add/remove return void (API answers 204) ([089dbfb](https://github.com/23blocks-OS/frontend-sdk/commit/089dbfb))
+- **@23blocks/block-conversations:** use PUT/DELETE /groups/:id/users/:userId for group members ([8e613d3](https://github.com/23blocks-OS/frontend-sdk/commit/8e613d3))
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/jsonapi-codec to 3.3.6
+- Updated @23blocks/contracts to 2.6.0
+
+### ❤️ Thank You
+
+- Claude Sonnet 5.5
+- Juan Pelaez
+
 # 5.0.0 (2026-06-03)
 
 ### 🩹 Fixes

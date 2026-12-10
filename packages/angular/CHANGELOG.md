@@ -1,3 +1,44 @@
+## 15.9.0 (2026-12-10)
+
+### 🚀 Features
+
+- **@23blocks/angular:** rebuild with conversations group member route fix ([6c05952](https://github.com/23blocks-OS/frontend-sdk/commit/6c05952))
+- **@23blocks/angular:** rebuild with corrected device flow routes ([956a5a5](https://github.com/23blocks-OS/frontend-sdk/commit/956a5a5))
+
+### 🩹 Fixes
+
+- **@23blocks/angular:** rebuild with token refresh endpoint fix ([1516dd0](https://github.com/23blocks-OS/frontend-sdk/commit/1516dd0))
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/block-authentication to 9.0.1
+- Updated @23blocks/block-conversations to 5.0.1
+- Updated @23blocks/block-geolocation to 6.0.1
+- Updated @23blocks/block-onboarding to 7.0.1
+- Updated @23blocks/block-university to 4.0.5
+- Updated @23blocks/block-campaigns to 4.0.5
+- Updated @23blocks/block-products to 7.0.1
+- Updated @23blocks/transport-http to 3.5.0
+- Updated @23blocks/block-company to 4.0.5
+- Updated @23blocks/block-content to 4.0.6
+- Updated @23blocks/block-rewards to 4.0.5
+- Updated @23blocks/block-assets to 4.1.2
+- Updated @23blocks/block-jarvis to 7.0.1
+- Updated @23blocks/block-search to 6.0.5
+- Updated @23blocks/block-wallet to 4.0.5
+- Updated @23blocks/block-files to 6.1.4
+- Updated @23blocks/block-forms to 5.0.6
+- Updated @23blocks/block-sales to 8.1.1
+- Updated @23blocks/block-crm to 5.0.7
+- Updated @23blocks/block-rag to 2.3.1
+- Updated @23blocks/contracts to 2.6.0
+
+### ❤️ Thank You
+
+- Claude Opus 5.5
+- Claude Sonnet 5.5
+- Juan Pelaez
+
 ## 15.8.0 (2026-11-06)
 
 ### 🚀 Features

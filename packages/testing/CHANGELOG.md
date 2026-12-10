@@ -1,3 +1,9 @@
+## 2.2.6 (2026-12-10)
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/contracts to 2.6.0
+
 ## 2.2.5 (2026-05-28)
 
 ### 🧱 Updated Dependencies

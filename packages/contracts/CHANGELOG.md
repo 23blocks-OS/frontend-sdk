@@ -1,3 +1,14 @@
+## 2.6.0 (2026-12-10)
+
+### 🚀 Features
+
+- **@23blocks/contracts:** add RequestOptions.retry to disable automatic retries ([de62fb1](https://github.com/23blocks-OS/frontend-sdk/commit/de62fb1))
+
+### ❤️ Thank You
+
+- Claude Sonnet 5.5
+- Juan Pelaez
+
 ## 2.5.0 (2026-05-28)
 
 ### 🚀 Features

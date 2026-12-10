@@ -1,3 +1,18 @@
+## 3.5.0 (2026-12-10)
+
+### 🚀 Features
+
+- **@23blocks/transport-http:** expose Retry-After/RateLimit-Reset in error meta, honor retry: false ([2eeed1c](https://github.com/23blocks-OS/frontend-sdk/commit/2eeed1c))
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/contracts to 2.6.0
+
+### ❤️ Thank You
+
+- Claude Sonnet 5.5
+- Juan Pelaez
+
 ## 3.4.0 (2026-05-28)
 
 ### 🚀 Features

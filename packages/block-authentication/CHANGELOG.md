@@ -1,3 +1,22 @@
+## 9.0.1 (2026-12-10)
+
+### 🩹 Fixes
+
+- **@23blocks/block-authentication:** refresh tokens via POST /oauth/token/refresh ([2f72771](https://github.com/23blocks-OS/frontend-sdk/commit/2f72771))
+- **@23blocks/block-authentication:** send action_type on device verify ([1734606](https://github.com/23blocks-OS/frontend-sdk/commit/1734606))
+- **@23blocks/block-authentication:** use correct device flow routes and handle 429 ([992e5c6](https://github.com/23blocks-OS/frontend-sdk/commit/992e5c6))
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/jsonapi-codec to 3.3.6
+- Updated @23blocks/contracts to 2.6.0
+
+### ❤️ Thank You
+
+- Claude Opus 5.5
+- Claude Sonnet 5.5
+- Juan Pelaez
+
 # 9.0.0 (2026-11-06)
 
 ### 🚀 Features
