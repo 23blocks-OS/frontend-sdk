@@ -80,7 +80,7 @@
     "@23blocks/contracts": ">=2.3.0",
     "@23blocks/jsonapi-codec": ">=3.3.0",
     "@23blocks/transport-http": ">=3.3.0",
-    "@23blocks/block-authentication": ">=6.5.0",
+    "@23blocks/block-authentication": ">=9.0.1",
     "@23blocks/block-search": ">=4.4.0",
     "@23blocks/block-products": ">=3.6.0",
     "@23blocks/block-crm": ">=3.3.1",
