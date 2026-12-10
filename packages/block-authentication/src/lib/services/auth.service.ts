@@ -33,6 +33,7 @@ import type {
   User,
 } from '../types/index.js';
 import { userMapper } from '../mappers/index.js';
+import { createOAuthService } from './oauth.service.js';
 import type { AuthenticationBlockConfig } from '../authentication.block.js';
 
 /**
@@ -129,7 +130,7 @@ export interface AuthService {
   verifyPasswordOtp(request: PasswordOtpVerifyRequest): Promise<SignInResponse>;
 
   /**
-   * Refresh the access token using a refresh token.
+   * Refresh the access token using a refresh token (`POST /oauth/token/refresh`).
    *
    * @returns RefreshTokenResponse with new `accessToken`, optional new `refreshToken`,
    *   `tokenType`, and `expiresIn`.
@@ -246,6 +247,8 @@ export function createAuthService(
   transport: Transport,
   _config: AuthenticationBlockConfig
 ): AuthService {
+  const oauth = createOAuthService(transport);
+
   return {
     async signIn(request: SignInRequest): Promise<SignInResponse> {
       const response = await transport.post<{
@@ -394,18 +397,9 @@ export function createAuthService(
     },
 
     async refreshToken(request: RefreshTokenRequest): Promise<RefreshTokenResponse> {
-      const response = await transport.post<{
-        meta: { access_token: string; refresh_token?: string; expires_in?: number };
-      }>('/auth/refresh', {
-        refresh_token: request.refreshToken,
-      });
-
-      return {
-        accessToken: response.meta.access_token,
-        refreshToken: response.meta.refresh_token,
-        tokenType: 'Bearer',
-        expiresIn: response.meta.expires_in,
-      };
+      // Auth has no /auth/refresh: unknown POST /auth/<word> paths redirect with the body
+      // in the URL, which would leak the token. Use the OAuth endpoint.
+      return oauth.refreshToken(request.refreshToken);
     },
 
     async requestMagicLink(request: MagicLinkRequest): Promise<void> {
