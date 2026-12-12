@@ -143,3 +143,31 @@ export interface RegisterDeviceRequest {
   locationEnabled?: boolean;
   notificationsEnabled?: boolean;
 }
+
+/**
+ * Create or resume a guest (POST /guests).
+ * To resume an existing guest send its `uniqueId`; a body with only an email creates a new guest.
+ */
+export interface CreateGuestRequest {
+  /** Existing guest's unique ID, to resume that guest */
+  uniqueId?: string;
+  email?: string;
+  username?: string;
+  name?: string;
+  /** Free-form data stored on the guest */
+  payload?: Record<string, unknown>;
+}
+
+/** Update a guest (PUT /guests/:user_unique_id) */
+export interface UpdateGuestRequest {
+  email?: string;
+  username?: string;
+  name?: string;
+}
+
+/** Optional details recorded when converting a guest (PUT /guests/:user_unique_id/convert) */
+export interface ConvertGuestRequest {
+  email?: string;
+  username?: string;
+  name?: string;
+}

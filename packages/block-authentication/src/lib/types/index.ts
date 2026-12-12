@@ -118,6 +118,9 @@ export {
   type TenantUser,
   type MailTemplate,
   type CreateMagicLinkRequest,
+  type CreateGuestRequest,
+  type UpdateGuestRequest,
+  type ConvertGuestRequest,
   type RegisterDeviceRequest,
 } from './guest.js';
 

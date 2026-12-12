@@ -11,6 +11,9 @@ import type {
   MailTemplate,
   CreateMagicLinkRequest,
   RegisterDeviceRequest,
+  CreateGuestRequest,
+  UpdateGuestRequest,
+  ConvertGuestRequest,
 } from '../types/index.js';
 import {
   guestMapper,
@@ -25,26 +28,69 @@ import type { AuthenticationBlockConfig } from '../authentication.block.js';
 /**
  * Guests service interface
  */
+/**
+ * Guest tokens carry the claim `token_type: "guest"`. Treat such a token as a guest,
+ * never as a signed-in user. Guest routes take the guest's `userUniqueId`, not its `uniqueId`.
+ *
+ * Create, update and authenticate reject a guest that was converted to (or is linked to)
+ * a registered user with 403 GW-GST-403 (`linked_to_user`): sign the person in to their
+ * account instead.
+ */
 export interface GuestsService {
   /**
-   * List guests
+   * @deprecated Auth has no route to list guests (GET /guests); this call fails.
    */
   list(params?: ListParams): Promise<PageResult<Guest>>;
 
   /**
-   * Get a guest by unique ID
+   * Get a guest and record the visit (GET /guests/:user_unique_id). Needs a token.
+   * @param userUniqueId - The guest's `userUniqueId`
    */
-  get(uniqueId: string): Promise<Guest>;
+  get(userUniqueId: string): Promise<Guest>;
 
   /**
-   * Track a guest visit
+   * Create a guest, or resume one by `uniqueId` (POST /guests). API key only.
+   * Auth no longer matches an existing guest by email.
+   * @returns The guest with `accessToken` (a guest token).
+   */
+  create(request?: CreateGuestRequest): Promise<Guest>;
+
+  /**
+   * Update a guest (PUT /guests/:user_unique_id). Needs a token.
+   * @param userUniqueId - The guest's `userUniqueId`
+   */
+  update(userUniqueId: string, request: UpdateGuestRequest): Promise<Guest>;
+
+  /**
+   * Get a new guest token when the old one expired (POST /guests/:user_unique_id/auth). API key only.
+   * @param userUniqueId - The guest's `userUniqueId`
+   */
+  authenticate(userUniqueId: string): Promise<Guest>;
+
+  /**
+   * @deprecated Auth has no route to track a visit (POST /guests/track); this call fails. Use `get()`.
    */
   track(): Promise<Guest>;
 
   /**
-   * Convert guest to user (registration)
+   * Link a guest to a newly registered user (PUT /guests/:user_unique_id/convert).
+   * Call it with the new user's token: a guest token, or an already converted guest, answers 403.
+   * @param userUniqueId - The guest's `userUniqueId`
    */
-  convert(uniqueId: string): Promise<Guest>;
+  convert(userUniqueId: string, request?: ConvertGuestRequest): Promise<Guest>;
+}
+
+function guestBody(request: CreateGuestRequest | UpdateGuestRequest | ConvertGuestRequest = {}) {
+  const r = request as CreateGuestRequest;
+  return {
+    guest: {
+      unique_id: r.uniqueId,
+      email: r.email,
+      username: r.username,
+      name: r.name,
+      payload: r.payload,
+    },
+  };
 }
 
 /**
@@ -198,9 +244,26 @@ export function createGuestsService(
       return decodePageResult(response, guestMapper);
     },
 
-    async get(uniqueId: string): Promise<Guest> {
-      assertUuid(uniqueId, 'uniqueId');
-      const response = await transport.get<JsonApiDocument>(`/guests/${uniqueId}`);
+    async get(userUniqueId: string): Promise<Guest> {
+      assertUuid(userUniqueId, 'userUniqueId');
+      const response = await transport.get<JsonApiDocument>(`/guests/${userUniqueId}`);
+      return decodeOne(response, guestMapper);
+    },
+
+    async create(request?: CreateGuestRequest): Promise<Guest> {
+      const response = await transport.post<JsonApiDocument>('/guests', guestBody(request));
+      return decodeOne(response, guestMapper);
+    },
+
+    async update(userUniqueId: string, request: UpdateGuestRequest): Promise<Guest> {
+      assertUuid(userUniqueId, 'userUniqueId');
+      const response = await transport.put<JsonApiDocument>(`/guests/${userUniqueId}`, guestBody(request));
+      return decodeOne(response, guestMapper);
+    },
+
+    async authenticate(userUniqueId: string): Promise<Guest> {
+      assertUuid(userUniqueId, 'userUniqueId');
+      const response = await transport.post<JsonApiDocument>(`/guests/${userUniqueId}/auth`, {});
       return decodeOne(response, guestMapper);
     },
 
@@ -209,10 +272,11 @@ export function createGuestsService(
       return decodeOne(response, guestMapper);
     },
 
-    async convert(uniqueId: string): Promise<Guest> {
-      assertUuid(uniqueId, 'uniqueId');
-      const response = await transport.post<JsonApiDocument>(
-        `/guests/${uniqueId}/convert`
+    async convert(userUniqueId: string, request?: ConvertGuestRequest): Promise<Guest> {
+      assertUuid(userUniqueId, 'userUniqueId');
+      const response = await transport.put<JsonApiDocument>(
+        `/guests/${userUniqueId}/convert`,
+        guestBody(request)
       );
       return decodeOne(response, guestMapper);
     },
