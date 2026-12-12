@@ -1,3 +1,21 @@
+## 9.1.0 (2026-12-12)
+
+### 🚀 Features
+
+- **@23blocks/block-authentication:** guest create, update and authenticate; convert uses PUT (Auth PR #198) ([#198](https://github.com/23blocks-OS/frontend-sdk/issues/198))
+- **@23blocks/block-authentication:** return tokenEndpoint from agent registration status() ([e801ae8](https://github.com/23blocks-OS/frontend-sdk/commit/e801ae8))
+- **@23blocks/block-authentication:** expose oidcIssuer on agent registrations (Auth PR #197) ([#197](https://github.com/23blocks-OS/frontend-sdk/issues/197))
+- **@23blocks/block-authentication:** passwordless account deletion and recovery (Auth PR #196) ([#196](https://github.com/23blocks-OS/frontend-sdk/issues/196))
+
+### 📖 Documentation
+
+- **@23blocks/block-authentication:** guest update and authenticate return the new token ([6f84017](https://github.com/23blocks-OS/frontend-sdk/commit/6f84017))
+
+### ❤️ Thank You
+
+- Claude Opus 5.5
+- Juan Pelaez
+
 ## 9.0.2 (2026-12-10)
 
 ### 🧱 Updated Dependencies

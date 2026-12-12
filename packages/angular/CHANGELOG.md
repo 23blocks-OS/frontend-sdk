@@ -1,3 +1,9 @@
+## 15.9.2 (2026-12-12)
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/block-authentication to 9.1.0
+
 ## 15.9.1 (2026-12-10)
 
 ### 🩹 Fixes
