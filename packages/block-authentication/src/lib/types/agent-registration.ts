@@ -11,11 +11,17 @@ export interface AgentRegistration {
   companyUrlId?: string;
   companyName?: string;
   companyUniqueId?: string;
+  /**
+   * Tenant OIDC issuer URL, returned by request() and status() (Auth PR #197).
+   * The agent signs its proof of possession over this value, not over the URL it called:
+   * store it and use it when requesting an AID token.
+   */
+  oidcIssuer?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
-/** RFC 8628 authorization fields — only present in the request() response */
+/** RFC 8628 authorization fields — only present in the request() response, never in admin answers */
 export interface AgentRegistrationResponse extends AgentRegistration {
   /** URL for admin to approve in browser */
   authorizationUrl?: string;
@@ -26,6 +32,12 @@ export interface AgentRegistrationResponse extends AgentRegistration {
   /** Recommended polling interval in seconds (default 5) */
   interval?: number;
   /** Token endpoint URL for the agent to exchange credentials */
+  tokenEndpoint?: string;
+}
+
+/** status() poll answer: also carries the token endpoint, refreshed on every poll */
+export interface AgentRegistrationStatus extends AgentRegistration {
+  /** Token endpoint URL. Take it from the poll answer too; it may first appear after approval. */
   tokenEndpoint?: string;
 }
 

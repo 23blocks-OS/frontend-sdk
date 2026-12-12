@@ -3,6 +3,7 @@ import { assertUuid } from '@23blocks/contracts';
 import type {
   AgentRegistration,
   AgentRegistrationResponse,
+  AgentRegistrationStatus,
   RequestAgentRegistrationData,
   ApproveAgentRegistrationData,
   AgentRegistrationStatusRequest,
@@ -22,6 +23,7 @@ function parseRegistration(attrs: Record<string, unknown>): AgentRegistration {
     companyUrlId: attrs['company_url_id'] ? String(attrs['company_url_id']) : undefined,
     companyName: attrs['company_name'] ? String(attrs['company_name']) : undefined,
     companyUniqueId: attrs['company_unique_id'] ? String(attrs['company_unique_id']) : undefined,
+    oidcIssuer: attrs['oidc_issuer'] ? String(attrs['oidc_issuer']) : undefined,
     createdAt: attrs['created_at'] ? new Date(attrs['created_at'] as string) : undefined,
     updatedAt: attrs['updated_at'] ? new Date(attrs['updated_at'] as string) : undefined,
   };
@@ -48,7 +50,8 @@ export interface AgentRegistrationsService {
   /**
    * Request agent registration (RFC 8628 device authorization flow).
    * No JWT required — uses API key only. Returns 202 Accepted.
-   * Response includes authorizationUrl, userCode, expiresIn, and interval for polling.
+   * Response includes authorizationUrl, userCode, expiresIn, interval for polling, and
+   * oidcIssuer: the agent signs its proof of possession over oidcIssuer, not the URL it called.
    */
   request(data: RequestAgentRegistrationData): Promise<AgentRegistrationResponse>;
 
@@ -88,8 +91,10 @@ export interface AgentRegistrationsService {
    * Poll registration status (API key + fingerprint proof, no JWT).
    * @param uniqueId - Registration unique ID
    * @param data - Contains fingerprint for proof of possession
+   * @returns The registration with oidcIssuer and tokenEndpoint. Store both from each poll:
+   *   the first answer after approval may be the first to carry them.
    */
-  status(uniqueId: string, data: AgentRegistrationStatusRequest): Promise<AgentRegistration>;
+  status(uniqueId: string, data: AgentRegistrationStatusRequest): Promise<AgentRegistrationStatus>;
 }
 
 export function createAgentRegistrationsService(transport: Transport): AgentRegistrationsService {
@@ -141,12 +146,16 @@ export function createAgentRegistrationsService(transport: Transport): AgentRegi
       return parseRegistration(extractAttrs(response));
     },
 
-    async status(uniqueId: string, data: AgentRegistrationStatusRequest): Promise<AgentRegistration> {
+    async status(uniqueId: string, data: AgentRegistrationStatusRequest): Promise<AgentRegistrationStatus> {
       assertUuid(uniqueId, 'uniqueId');
       const response = await transport.post<unknown>(`/agent_registrations/${uniqueId}/status`, {
         fingerprint: data.fingerprint,
       });
-      return parseRegistration(extractAttrs(response));
+      const attrs = extractAttrs(response);
+      return {
+        ...parseRegistration(attrs),
+        tokenEndpoint: attrs['token_endpoint'] ? String(attrs['token_endpoint']) : undefined,
+      };
     },
   };
 }

@@ -208,6 +208,7 @@ export {
 export {
   type AgentRegistration,
   type AgentRegistrationResponse,
+  type AgentRegistrationStatus,
   type RequestAgentRegistrationData,
   type ApproveAgentRegistrationData,
   type AgentRegistrationStatusRequest,
