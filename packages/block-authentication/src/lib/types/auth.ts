@@ -35,9 +35,11 @@ export interface SignInResponse {
  * Self-service account deletion request (DELETE /me)
  */
 export interface DeleteAccountRequest {
-  /** Current password, required to confirm deletion */
-  password: string;
-  /** Anonymize email, name, profile PII and avatar after the 6-hour recovery window */
+  /** Current password. Required only when the account has one; omit it for passwordless accounts. */
+  password?: string;
+  /**
+   * @deprecated Auth no longer anonymizes on deletion and ignores this field. The SDK does not send it.
+   */
   anonymizeAfterGracePeriod?: boolean;
 }
 
@@ -244,6 +246,7 @@ export interface ValidateEmailResponse {
   exists: boolean;
   maskedEmail: string | null;
   wellFormed: boolean;
+  /** False once the deleted account's removal date (`deletion_scheduled_at`) has passed. */
   canRecover?: boolean;
   accountStatus?: string;
 }

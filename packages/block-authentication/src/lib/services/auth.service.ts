@@ -197,15 +197,15 @@ export interface AuthService {
   resendInvitation(request: ResendInvitationRequest): Promise<User>;
 
   /**
-   * Delete the current user's account (soft delete, requires password confirmation).
-   * Revokes refresh tokens and blocks login; the account can be recovered within
-   * 6 hours via `requestAccountRecovery`. With `anonymizeAfterGracePeriod`, personal
-   * data is anonymized afterwards (`unique_id` is kept).
+   * Delete the current user's account (soft delete). Send `password` when the account
+   * has one; a passwordless account sends no body. Revokes refresh tokens and blocks login.
+   * The account can be recovered until its removal date: now + the tenant's grace period
+   * (default 30 days). A separate process removes the account after that date.
    *
-   * Errors: 422 GW-DEL-002 (password missing), 401 GW-DEL-003 (wrong password),
+   * Errors: 422 GW-DEL-002 (password missing, account has one), 401 GW-DEL-003 (wrong password),
    * 422 GW-DEL-004 (already deleted), 404 GW-DEL-001 (user not found).
    */
-  deleteAccount(request: DeleteAccountRequest): Promise<void>;
+  deleteAccount(request?: DeleteAccountRequest): Promise<void>;
 
   /**
    * Request account recovery for a deleted/deactivated account. Sends a recovery email.
@@ -215,7 +215,10 @@ export interface AuthService {
   requestAccountRecovery(request: AccountRecoveryRequest): Promise<AccountRecoveryResponse>;
 
   /**
-   * Complete account recovery by setting a new password with the recovery token.
+   * Complete account recovery with the recovery token. Send `password` and
+   * `passwordConfirmation` only when the account has a password. Works only until the
+   * account's removal date; after it, Auth answers 422 GW-REC-015.
+   * An unknown token answers GW-REC-013.
    *
    * @returns The recovered User.
    */
@@ -304,13 +307,12 @@ export function createAuthService(
       };
     },
 
-    async deleteAccount(request: DeleteAccountRequest): Promise<void> {
-      await transport.delete('/me', {
-        body: {
-          password: request.password,
-          anonymize_after_grace_period: request.anonymizeAfterGracePeriod ?? false,
-        },
-      });
+    async deleteAccount(request: DeleteAccountRequest = {}): Promise<void> {
+      // Passwordless accounts send no body. anonymize_after_grace_period is no longer sent.
+      await transport.delete(
+        '/me',
+        request.password !== undefined ? { body: { password: request.password } } : undefined
+      );
     },
 
     async signOut(): Promise<void> {
