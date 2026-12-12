@@ -149,8 +149,10 @@ export interface AccountRecoveryResponse {
  */
 export interface CompleteRecoveryRequest {
   recoveryToken: string;
-  password: string;
-  passwordConfirmation: string;
+  /** New password. Required only when the account has one; a passwordless account stays passwordless. */
+  password?: string;
+  /** Required with `password`. */
+  passwordConfirmation?: string;
 }
 
 /**

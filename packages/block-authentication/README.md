@@ -320,13 +320,25 @@ const { success, message } = await auth.auth.requestAccountRecovery({
   recoveryUrl: 'https://yourapp.com/recover',   // Optional
 });
 
-// Complete account recovery with new password
+// Complete account recovery (works until the account's removal date; then 422 GW-REC-015)
 const user = await auth.auth.completeAccountRecovery({
   recoveryToken: 'recovery-token',        // Required
-  password: 'newPassword',                 // Required
-  passwordConfirmation: 'newPassword',     // Required
+  password: 'newPassword',                 // Only if the account has a password
+  passwordConfirmation: 'newPassword',     // Only with password
 });
 ```
+
+#### Delete Own Account
+
+```typescript
+// Account with a password
+await auth.auth.deleteAccount({ password: 'currentPassword' });
+
+// Passwordless account: no password, no body
+await auth.auth.deleteAccount();
+```
+
+The account can be recovered until its removal date: now + the tenant's grace period (default 30 days).
 
 ### users - User Management
 
