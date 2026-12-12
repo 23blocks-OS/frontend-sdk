@@ -11,11 +11,17 @@ export interface AgentRegistration {
   companyUrlId?: string;
   companyName?: string;
   companyUniqueId?: string;
+  /**
+   * Tenant OIDC issuer URL, returned by request() and status() (Auth PR #197).
+   * The agent signs its proof of possession over this value, not over the URL it called:
+   * store it and use it when requesting an AID token.
+   */
+  oidcIssuer?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
-/** RFC 8628 authorization fields — only present in the request() response */
+/** RFC 8628 authorization fields — only present in the request() response, never in admin answers */
 export interface AgentRegistrationResponse extends AgentRegistration {
   /** URL for admin to approve in browser */
   authorizationUrl?: string;
