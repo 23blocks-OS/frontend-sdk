@@ -58,12 +58,14 @@ export interface GuestsService {
   /**
    * Update a guest (PUT /guests/:user_unique_id). Needs a token.
    * @param userUniqueId - The guest's `userUniqueId`
+   * @returns The guest with a new `accessToken` (a guest token).
    */
   update(userUniqueId: string, request: UpdateGuestRequest): Promise<Guest>;
 
   /**
    * Get a new guest token when the old one expired (POST /guests/:user_unique_id/auth). API key only.
    * @param userUniqueId - The guest's `userUniqueId`
+   * @returns The guest with a new `accessToken` (a guest token).
    */
   authenticate(userUniqueId: string): Promise<Guest>;
 
