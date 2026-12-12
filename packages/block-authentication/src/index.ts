@@ -184,6 +184,7 @@ export {
   // Agent Registration types
   type AgentRegistration,
   type AgentRegistrationResponse,
+  type AgentRegistrationStatus,
   type RequestAgentRegistrationData,
   type ApproveAgentRegistrationData,
   type AgentRegistrationStatusRequest,

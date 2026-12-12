@@ -3,6 +3,7 @@ import { assertUuid } from '@23blocks/contracts';
 import type {
   AgentRegistration,
   AgentRegistrationResponse,
+  AgentRegistrationStatus,
   RequestAgentRegistrationData,
   ApproveAgentRegistrationData,
   AgentRegistrationStatusRequest,
@@ -90,9 +91,10 @@ export interface AgentRegistrationsService {
    * Poll registration status (API key + fingerprint proof, no JWT).
    * @param uniqueId - Registration unique ID
    * @param data - Contains fingerprint for proof of possession
-   * @returns The registration, including oidcIssuer.
+   * @returns The registration with oidcIssuer and tokenEndpoint. Store both from each poll:
+   *   the first answer after approval may be the first to carry them.
    */
-  status(uniqueId: string, data: AgentRegistrationStatusRequest): Promise<AgentRegistration>;
+  status(uniqueId: string, data: AgentRegistrationStatusRequest): Promise<AgentRegistrationStatus>;
 }
 
 export function createAgentRegistrationsService(transport: Transport): AgentRegistrationsService {
@@ -144,12 +146,16 @@ export function createAgentRegistrationsService(transport: Transport): AgentRegi
       return parseRegistration(extractAttrs(response));
     },
 
-    async status(uniqueId: string, data: AgentRegistrationStatusRequest): Promise<AgentRegistration> {
+    async status(uniqueId: string, data: AgentRegistrationStatusRequest): Promise<AgentRegistrationStatus> {
       assertUuid(uniqueId, 'uniqueId');
       const response = await transport.post<unknown>(`/agent_registrations/${uniqueId}/status`, {
         fingerprint: data.fingerprint,
       });
-      return parseRegistration(extractAttrs(response));
+      const attrs = extractAttrs(response);
+      return {
+        ...parseRegistration(attrs),
+        tokenEndpoint: attrs['token_endpoint'] ? String(attrs['token_endpoint']) : undefined,
+      };
     },
   };
 }

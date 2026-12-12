@@ -35,6 +35,12 @@ export interface AgentRegistrationResponse extends AgentRegistration {
   tokenEndpoint?: string;
 }
 
+/** status() poll answer: also carries the token endpoint, refreshed on every poll */
+export interface AgentRegistrationStatus extends AgentRegistration {
+  /** Token endpoint URL. Take it from the poll answer too; it may first appear after approval. */
+  tokenEndpoint?: string;
+}
+
 export interface RequestAgentRegistrationData {
   name: string;
   ampAddress: string;
