@@ -1,3 +1,18 @@
+## 19.8.4 (2026-12-22)
+
+### 🩹 Fixes
+
+- **@23blocks/react:** correct the service addresses in the README and code examples ([0fd7977](https://github.com/23blocks-OS/frontend-sdk/commit/0fd7977))
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/block-authentication to 9.1.2
+
+### ❤️ Thank You
+
+- Claude Opus 5.6
+- Juan Pelaez
+
 ## 19.8.3 (2026-12-22)
 
 ### 🧱 Updated Dependencies

@@ -1,3 +1,18 @@
+## 15.9.4 (2026-12-22)
+
+### 🩹 Fixes
+
+- **@23blocks/angular:** correct the service addresses in the README and code examples ([32ed651](https://github.com/23blocks-OS/frontend-sdk/commit/32ed651))
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/block-authentication to 9.1.2
+
+### ❤️ Thank You
+
+- Claude Opus 5.6
+- Juan Pelaez
+
 ## 15.9.3 (2026-12-22)
 
 ### 🧱 Updated Dependencies

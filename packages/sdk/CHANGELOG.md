@@ -1,3 +1,18 @@
+## 18.8.4 (2026-12-22)
+
+### 🩹 Fixes
+
+- **@23blocks/sdk:** correct the service addresses in the README and code examples ([0ecbdc3](https://github.com/23blocks-OS/frontend-sdk/commit/0ecbdc3))
+
+### 🧱 Updated Dependencies
+
+- Updated @23blocks/block-authentication to 9.1.2
+
+### ❤️ Thank You
+
+- Claude Opus 5.6
+- Juan Pelaez
+
 ## 18.8.3 (2026-12-22)
 
 ### 🧱 Updated Dependencies

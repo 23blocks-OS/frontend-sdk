@@ -1,3 +1,14 @@
+## 9.1.2 (2026-12-22)
+
+### 🩹 Fixes
+
+- **@23blocks/block-authentication:** correct docs for revokeAllTokens, getCompanies and createTenantContext ([1afb9db](https://github.com/23blocks-OS/frontend-sdk/commit/1afb9db))
+
+### ❤️ Thank You
+
+- Claude Opus 5.6
+- Juan Pelaez
+
 ## 9.1.1 (2026-12-22)
 
 ### 🩹 Fixes
