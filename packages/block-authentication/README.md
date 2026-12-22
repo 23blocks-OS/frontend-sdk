@@ -534,8 +534,12 @@ await auth.oauth.revokeToken({
   token: 'token-to-revoke',
 });
 
-// Revoke all tokens
-await auth.oauth.revokeAllTokens();
+// Revoke all tokens of a user ("sign out everywhere"). Needs a valid login token;
+// another person's tokens need the users:delete permission.
+await auth.oauth.revokeAllTokens({ userUniqueId: user.uniqueId });
+
+// Login expired and cannot be refreshed? Revoke the refresh token instead.
+await auth.oauth.revokeToken({ token: refreshToken, tokenTypeHint: 'refresh_token' });
 ```
 
 ### tenants - Multi-Tenant Users

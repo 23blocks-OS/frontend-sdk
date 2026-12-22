@@ -152,9 +152,9 @@ export interface ProviderProps {
    * <Provider
    *   apiKey="your-api-key"
    *   urls={{
-   *     authentication: 'https://gateway.23blocks.com',
-   *     crm: 'https://crm.23blocks.com',
-   *     products: 'https://products.23blocks.com',
+   *     authentication: 'https://auth.api.us.23blocks.com',
+   *     crm: 'https://crm.api.us.23blocks.com',
+   *     files: 'https://files.api.us.23blocks.com',
    *   }}
    * >
    *   <App />
@@ -741,9 +741,9 @@ function createUnconfiguredServiceProxy<T extends object>(serviceName: string, u
  *     <Provider
  *       apiKey="your-api-key"
  *       urls={{
- *         authentication: 'https://gateway.23blocks.com',
- *         crm: 'https://crm.23blocks.com',
- *         products: 'https://products.23blocks.com',
+ *         authentication: 'https://auth.api.us.23blocks.com',
+ *         crm: 'https://crm.api.us.23blocks.com',
+ *         files: 'https://files.api.us.23blocks.com',
  *       }}
  *     >
  *       <MyApp />
@@ -758,8 +758,8 @@ function createUnconfiguredServiceProxy<T extends object>(serviceName: string, u
  *   apiKey="your-api-key"
  *   authMode="cookie"
  *   urls={{
- *     authentication: 'https://gateway.23blocks.com',
- *     crm: 'https://crm.23blocks.com',
+ *     authentication: 'https://auth.api.us.23blocks.com',
+ *     crm: 'https://crm.api.us.23blocks.com',
  *   }}
  * >
  *   <MyApp />
@@ -774,7 +774,7 @@ function createUnconfiguredServiceProxy<T extends object>(serviceName: string, u
  *   apiKey="your-api-key"
  *   customStorage={AsyncStorage}
  *   urls={{
- *     authentication: 'https://gateway.23blocks.com',
+ *     authentication: 'https://auth.api.us.23blocks.com',
  *   }}
  * >
  *   <App />
@@ -795,7 +795,7 @@ function createUnconfiguredServiceProxy<T extends object>(serviceName: string, u
  *   apiKey="your-api-key"
  *   customStorage={secureStorage}
  *   urls={{
- *     authentication: 'https://gateway.23blocks.com',
+ *     authentication: 'https://auth.api.us.23blocks.com',
  *   }}
  * >
  *   <App />

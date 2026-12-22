@@ -26,7 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SimpleBlocks23Provider
           apiKey={process.env.NEXT_PUBLIC_API_KEY!}
-          urls={{ authentication: process.env.NEXT_PUBLIC_API_URL! }}
+          urls={{
+            authentication: process.env.NEXT_PUBLIC_API_URL!,
+            crm: process.env.NEXT_PUBLIC_CRM_URL!,
+          }}
         >
           {children}
         </SimpleBlocks23Provider>
@@ -90,22 +93,23 @@ export function LoginForm() {
 ```tsx
 'use client';
 
-import { useSimpleBlocks23 } from '@23blocks/react';
+import type { Contact } from '@23blocks/block-crm';
+import { useClient } from '@23blocks/react';
 import { useEffect, useState } from 'react';
 
-export function ProductList() {
-  const { products } = useSimpleBlocks23();
-  const [items, setItems] = useState([]);
+export function ContactList() {
+  const client = useClient();
+  const [contacts, setContacts] = useState<Contact[]>([]);
 
   useEffect(() => {
-    products.products.list({ limit: 20 })
-      .then((response) => setItems(response.data));
-  }, [products]);
+    client.crm.contacts.list()
+      .then((response) => setContacts(response.data));
+  }, [client]);
 
   return (
     <div>
-      {items.map((item) => (
-        <div key={item.id}>{item.name}</div>
+      {contacts.map((contact) => (
+        <div key={contact.uniqueId}>{contact.firstName}</div>
       ))}
     </div>
   );
@@ -523,7 +527,8 @@ const handleSubmit = async () => {
 
 ```env
 # .env.local
-NEXT_PUBLIC_API_URL=https://api.yourapp.com
+NEXT_PUBLIC_API_URL=https://auth.api.us.23blocks.com
+NEXT_PUBLIC_CRM_URL=https://crm.api.us.23blocks.com
 NEXT_PUBLIC_API_KEY=your-api-key
 
 # Server-side only

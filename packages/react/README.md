@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           urls={{
             authentication: process.env.NEXT_PUBLIC_AUTH_URL!,
             // Add other service URLs as needed
-            // products: process.env.NEXT_PUBLIC_PRODUCTS_URL,
+            // crm: process.env.NEXT_PUBLIC_CRM_URL,
           }}
         >
           {children}
@@ -103,27 +103,46 @@ export function LoginForm() {
 ```tsx
 'use client';
 
+import type { Contact } from '@23blocks/block-crm';
 import { useClient } from '@23blocks/react';
 import { useEffect, useState } from 'react';
 
-export function ProductList() {
+export function ContactList() {
   const client = useClient();
-  const [products, setProducts] = useState([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
 
   useEffect(() => {
-    client.products.products.list({ limit: 20 })
-      .then((response) => setProducts(response.data));
+    client.crm.contacts.list()
+      .then((response) => setContacts(response.data));
   }, [client]);
 
   return (
     <div>
-      {products.map((product) => (
-        <div key={product.id}>{product.name}</div>
+      {contacts.map((contact) => (
+        <div key={contact.uniqueId}>{contact.firstName}</div>
       ))}
     </div>
   );
 }
 ```
+
+### API addresses
+
+Each 23blocks service has its own address. There is no single base address.
+
+| Key in `urls` | Address |
+|---------------|---------|
+| `authentication` | `https://auth.api.us.23blocks.com` |
+| `crm` | `https://crm.api.us.23blocks.com` |
+| `sales` | `https://sales.api.us.23blocks.com` |
+| `files` | `https://files.api.us.23blocks.com` |
+| `forms` | `https://forms.api.us.23blocks.com` |
+| `jarvis` | `https://jarvis.api.us.23blocks.com` |
+| `conversations` | `https://conversations.api.us.23blocks.com` |
+
+These are the services that are available now. The SDK also has packages for services that are not running at this time. `GET /health` on an address answers 200 when the service is available.
+
+The SDK sends your API key in the `X-Api-Key` header and, after sign-in, the access token in `Authorization: Bearer <token>`.
 
 ## Configuration Options
 
@@ -136,9 +155,8 @@ export function ProductList() {
 
   // Required: Service URLs (only configure what you need)
   urls={{
-    authentication: 'https://auth.yourapp.com',
-    products: 'https://products.yourapp.com',
-    crm: 'https://crm.yourapp.com',
+    authentication: 'https://auth.api.us.23blocks.com',
+    crm: 'https://crm.api.us.23blocks.com',
   }}
 
   // Optional: Tenant ID for multi-tenant setups
@@ -790,9 +808,8 @@ export function BlocksProvider({ children }: { children: React.ReactNode }) {
 # .env.local
 
 # Service URLs
-NEXT_PUBLIC_AUTH_URL=https://auth.yourapp.com
-NEXT_PUBLIC_PRODUCTS_URL=https://products.yourapp.com
-NEXT_PUBLIC_CRM_URL=https://crm.yourapp.com
+NEXT_PUBLIC_AUTH_URL=https://auth.api.us.23blocks.com
+NEXT_PUBLIC_CRM_URL=https://crm.api.us.23blocks.com
 
 # Client-side API key
 NEXT_PUBLIC_API_KEY=your-api-key

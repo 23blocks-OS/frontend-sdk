@@ -123,6 +123,7 @@ export interface MailTemplate extends IdentityCore {
  * Create magic link request
  */
 export interface CreateMagicLinkRequest {
+  /** @deprecated Auth ignores this (v6.14.12+) and makes the user id itself. Identify the person by `email`. */
   userUniqueId?: string;
   email?: string;
   targetUrl?: string;

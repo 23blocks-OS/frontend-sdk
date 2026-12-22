@@ -659,10 +659,10 @@ The SDK is designed to work with **any JSON:API compliant backend**.
 ```typescript
 const sdk = createSdk({
   transport: {
-    baseUrl: 'https://api.23blocks.com',
+    baseUrl: 'https://auth.api.us.23blocks.com',
     headers: () => ({
       'Authorization': `Bearer ${token}`,
-      'api-key': apiKey,
+      'x-api-key': apiKey,
     }),
   },
 });
