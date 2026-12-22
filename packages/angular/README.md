@@ -38,10 +38,9 @@ export const appConfig: ApplicationConfig = {
     provideBlocks23({
       apiKey: 'your-api-key',
       urls: {
-        authentication: 'https://auth.yourapp.com',
+        authentication: 'https://auth.api.us.23blocks.com',
         // Add other service URLs as needed
-        // products: 'https://products.yourapp.com',
-        // crm: 'https://crm.yourapp.com',
+        // crm: 'https://crm.api.us.23blocks.com',
       },
     }),
   ],
@@ -152,6 +151,24 @@ auth.clearTokens()         // void
 
 ## Configuration Options
 
+### API addresses
+
+Each 23blocks service has its own address. There is no single base address.
+
+| Key in `urls` | Address |
+|---------------|---------|
+| `authentication` | `https://auth.api.us.23blocks.com` |
+| `crm` | `https://crm.api.us.23blocks.com` |
+| `sales` | `https://sales.api.us.23blocks.com` |
+| `files` | `https://files.api.us.23blocks.com` |
+| `forms` | `https://forms.api.us.23blocks.com` |
+| `jarvis` | `https://jarvis.api.us.23blocks.com` |
+| `conversations` | `https://conversations.api.us.23blocks.com` |
+
+These are the services that are available now. The SDK also has packages for services that are not running at this time. `GET /health` on an address answers 200 when the service is available.
+
+The SDK sends your API key in the `X-Api-Key` header and, after sign-in, the access token in `Authorization: Bearer <token>`.
+
 ### provideBlocks23 Options
 
 ```typescript
@@ -161,9 +178,8 @@ provideBlocks23({
 
   // Required: Service URLs (only configure what you need)
   urls: {
-    authentication: 'https://auth.yourapp.com',
-    products: 'https://products.yourapp.com',
-    crm: 'https://crm.yourapp.com',
+    authentication: 'https://auth.api.us.23blocks.com',
+    crm: 'https://crm.api.us.23blocks.com',
     // ... other services
   },
 

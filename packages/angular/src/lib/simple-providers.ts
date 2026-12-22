@@ -155,9 +155,9 @@ export interface ProviderConfig {
    * provideBlocks23({
    *   apiKey: 'your-api-key',
    *   urls: {
-   *     authentication: 'https://gateway.23blocks.com',
-   *     crm: 'https://crm.23blocks.com',
-   *     products: 'https://products.23blocks.com',
+   *     authentication: 'https://auth.api.us.23blocks.com',
+   *     crm: 'https://crm.api.us.23blocks.com',
+   *     files: 'https://files.api.us.23blocks.com',
    *   },
    * })
    * ```
@@ -611,9 +611,9 @@ function createRetryTransport(
  *     provideBlocks23({
  *       apiKey: 'your-api-key',
  *       urls: {
- *         authentication: 'https://gateway.23blocks.com',
- *         crm: 'https://crm.23blocks.com',
- *         products: 'https://products.23blocks.com',
+ *         authentication: 'https://auth.api.us.23blocks.com',
+ *         crm: 'https://crm.api.us.23blocks.com',
+ *         files: 'https://files.api.us.23blocks.com',
  *       },
  *     }),
  *   ],
@@ -628,8 +628,8 @@ function createRetryTransport(
  *       apiKey: 'your-api-key',
  *       authMode: 'cookie',
  *       urls: {
- *         authentication: 'https://gateway.23blocks.com',
- *         crm: 'https://crm.23blocks.com',
+ *         authentication: 'https://auth.api.us.23blocks.com',
+ *         crm: 'https://crm.api.us.23blocks.com',
  *       },
  *     }),
  *   ],
@@ -790,8 +790,8 @@ export function provideBlocks23(config: ProviderConfig): EnvironmentProviders {
  *     ...getBlocks23Providers({
  *       apiKey: 'your-api-key',
  *       urls: {
- *         authentication: 'https://gateway.23blocks.com',
- *         crm: 'https://crm.23blocks.com',
+ *         authentication: 'https://auth.api.us.23blocks.com',
+ *         crm: 'https://crm.api.us.23blocks.com',
  *       },
  *     }),
  *   ],
