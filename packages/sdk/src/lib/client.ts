@@ -99,9 +99,9 @@ export interface ClientConfig {
    * @example
    * ```typescript
    * urls: {
-   *   authentication: 'https://gateway.23blocks.com',
-   *   crm: 'https://crm.23blocks.com',
-   *   products: 'https://products.23blocks.com',
+   *   authentication: 'https://auth.api.us.23blocks.com',
+   *   crm: 'https://crm.api.us.23blocks.com',
+   *   files: 'https://files.api.us.23blocks.com',
    * }
    * ```
    */
@@ -414,9 +414,9 @@ function isBrowser(): boolean {
  * const client = create23BlocksClient({
  *   apiKey: 'your-api-key',
  *   urls: {
- *     authentication: 'https://gateway.23blocks.com',
- *     crm: 'https://crm.23blocks.com',
- *     products: 'https://products.23blocks.com',
+ *     authentication: 'https://auth.api.us.23blocks.com',
+ *     crm: 'https://crm.api.us.23blocks.com',
+ *     files: 'https://files.api.us.23blocks.com',
  *   },
  * });
  *
@@ -424,7 +424,6 @@ function isBrowser(): boolean {
  * await client.auth.signIn({ email: 'user@example.com', password: 'password' });
  *
  * // Each service uses its own URL
- * const products = await client.products.products.list();
  * const contacts = await client.crm.contacts.list();
  *
  * // Sign out - tokens are cleared automatically
@@ -437,8 +436,8 @@ function isBrowser(): boolean {
  *   apiKey: 'your-api-key',
  *   authMode: 'cookie',
  *   urls: {
- *     authentication: 'https://gateway.23blocks.com',
- *     crm: 'https://crm.23blocks.com',
+ *     authentication: 'https://auth.api.us.23blocks.com',
+ *     crm: 'https://crm.api.us.23blocks.com',
  *   },
  * });
  * ```
@@ -450,8 +449,8 @@ function isBrowser(): boolean {
  *   storage: 'memory',
  *   headers: { Authorization: `Bearer ${tokenFromRequest}` },
  *   urls: {
- *     authentication: 'https://gateway.23blocks.com',
- *     crm: 'https://crm.23blocks.com',
+ *     authentication: 'https://auth.api.us.23blocks.com',
+ *     crm: 'https://crm.api.us.23blocks.com',
  *   },
  * });
  * ```
