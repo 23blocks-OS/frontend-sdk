@@ -60,6 +60,11 @@ export interface AuthService {
    * @returns SignUpResponse containing `user`, optional `accessToken` (may be absent
    *   if email confirmation is required), and optional `message`.
    * @note If email confirmation is enabled, `accessToken` will be undefined until confirmed.
+   * @note The new user gets the tenant's role with code `user`. If the tenant has no such role,
+   *   Auth (v6.14.3+) creates nothing and this rejects with code `GW-REG-503` (status 503).
+   *   `error.message` is Auth's translated "registration is not available" text: show it, and do
+   *   not retry, because an admin must add the role.
+   *   The transport's automatic retries are off for this call.
    */
   signUp(request: SignUpRequest): Promise<SignUpResponse>;
 
@@ -153,6 +158,8 @@ export interface AuthService {
    * Send an invitation email to a new user.
    *
    * @param request - Contains `email`, optional `roleId`, and optional `redirectUrl`.
+   *   Without `roleId` the person gets the tenant's role with code `user`. If the tenant has
+   *   no such role, Auth (v6.14.3+) answers 422 `ROLE_REQUIRED`: send a `roleId` you may grant.
    */
   sendInvitation(request: InvitationRequest): Promise<void>;
 
@@ -295,6 +302,9 @@ export function createAuthService(
           provider: request.provider,
           uid: request.uid,
         },
+      }, {
+        // A 503 here can be a refusal (GW-REG-503, tenant has no `user` role), not an outage.
+        retry: false,
       });
 
       const user = decodeOne(response, userMapper);
