@@ -76,12 +76,22 @@ export interface OAuthService {
   /**
    * Revoke all tokens for a user (or all tokens for a specific device).
    *
+   * Needs the login token in the `Authorization` header (Auth v6.14.14+): 401 without it, also
+   * when only a cookie is sent. Revoking another person's tokens needs `users:delete` (403).
+   * When the login has expired and cannot be refreshed, call `revokeToken` with the refresh
+   * token instead.
+   *
    * @returns TokenRevokeResponse with `revoked`, `message`, `revokedAt`.
    */
   revokeAllTokens(request: TokenRevokeAllRequest): Promise<TokenRevokeResponse>;
 
   /**
    * Create a tenant context - switch the current session to a different tenant/company.
+   * This is the only way to act in another company: `/companies/:url_id` routes answer 403
+   * unless `:url_id` is the company of the API key and token (Auth v6.14.12+).
+   *
+   * Rejects with status 403, code `10501` when the user has no active access to the company,
+   * or when the user account is newer than the access grant (Auth v6.14.12+).
    *
    * @returns TenantContextResponse with `tenantContextToken`, `expiresIn`, `tenantInfo`.
    */

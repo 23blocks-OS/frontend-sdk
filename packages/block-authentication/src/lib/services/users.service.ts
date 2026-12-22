@@ -312,6 +312,12 @@ export interface UsersService {
   /**
    * Get all companies a user belongs to (in multi-tenant setups).
    *
+   * Only the company of the API key has full details (Auth v6.14.14+). For the others Auth sends
+   * just the name, code, unique_id, url_id, status, preferred language and domain, and logo_url;
+   * do not use their other fields. Their `createdAt` and `updatedAt` are not real: the SDK
+   * fills a missing date with the current time.
+   * Rejects with 404 when the token has no user (for example a service token).
+   *
    * @returns Array of Company objects.
    */
   getCompanies(userUniqueId: string): Promise<Company[]>;
