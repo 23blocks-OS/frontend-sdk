@@ -112,7 +112,6 @@ const { user, accessToken, message } = await auth.auth.signUp({
   // Optional fields
   name: 'John Doe',                    // Display name
   username: 'johndoe',                 // Unique username
-  roleId: 'role-uuid',                 // Assign specific role
   confirmSuccessUrl: 'https://yourapp.com/email-confirmed', // Redirect after email confirmation
   timeZone: 'America/New_York',        // User's timezone
   preferredLanguage: 'en',             // Language preference
@@ -134,7 +133,6 @@ const { user, accessToken, message } = await auth.auth.signUp({
 | `passwordConfirmation` | string | **Yes** | Must match password exactly |
 | `name` | string | No | User's display name |
 | `username` | string | No | Unique username |
-| `roleId` | string | No | Role ID to assign |
 | `confirmSuccessUrl` | string | No | URL to redirect after email confirmation |
 | `timeZone` | string | No | IANA timezone (e.g., 'America/New_York') |
 | `preferredLanguage` | string | No | Language code (e.g., 'en', 'es') |
@@ -152,6 +150,18 @@ const { user, accessToken, message } = await auth.auth.signUp({
 | `message` | string? | Server message (e.g., "Confirmation email sent") |
 
 > **Note:** If email confirmation is enabled on the server, `accessToken` will be `undefined` and the user must confirm their email before signing in.
+
+> **The app needs a role with code `user`.** Auth (v6.14.3+) gives every new sign-up that role. If the tenant has none, `signUp()` creates nothing and rejects with code `GW-REG-503` (status 503). `error.message` is Auth's translated text ("Registration is not available for this application."). Show it and do not retry: sign-up stays refused until an admin adds the role. The SDK does not retry `signUp()` automatically, even when transport retries are on.
+
+```typescript
+try {
+  await auth.auth.signUp({ email, password, passwordConfirmation });
+} catch (error) {
+  if (isBlockErrorException(error) && error.code === 'GW-REG-503') {
+    showMessage(error.message); // hide the sign-up form; retrying cannot succeed
+  }
+}
+```
 
 #### Sign Out
 
@@ -243,9 +253,10 @@ const { user, accessToken, refreshToken } = await auth.auth.verifyMagicLink({
 // Send invitation to new user
 await auth.auth.sendInvitation({
   email: 'newuser@example.com',                     // Required
-  roleId: 'role-id',                                // Optional
+  roleId: 'role-id',                                // Optional - default: the tenant's 'user' role
   redirectUrl: 'https://yourapp.com/accept-invite', // Optional
 });
+// Without roleId, a tenant with no 'user' role answers 422 ROLE_REQUIRED: send a roleId you may grant.
 
 // Accept invitation
 const { user, accessToken } = await auth.auth.acceptInvitation({
