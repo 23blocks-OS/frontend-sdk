@@ -1,3 +1,14 @@
+## 9.1.1 (2026-12-22)
+
+### 🩹 Fixes
+
+- **@23blocks/block-authentication:** do not retry signUp when the app has no user role (Auth v6.14.3) ([d731913](https://github.com/23blocks-OS/frontend-sdk/commit/d731913))
+
+### ❤️ Thank You
+
+- Claude Opus 5.6
+- Juan Pelaez
+
 ## 9.1.0 (2026-12-12)
 
 ### 🚀 Features
