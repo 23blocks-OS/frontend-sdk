@@ -16,8 +16,11 @@ The simplest way to use the SDK with automatic token management:
 import { create23BlocksClient } from '@23blocks/sdk';
 
 const client = create23BlocksClient({
-  urls: { authentication: 'https://api.yourapp.com' },
   apiKey: 'your-api-key',
+  urls: {
+    authentication: 'https://auth.api.us.23blocks.com',
+    crm: 'https://crm.api.us.23blocks.com',
+  },
 });
 
 // Sign in - tokens are stored automatically
@@ -28,12 +31,7 @@ const { user } = await client.auth.signIn({
 console.log('Welcome', user.email);
 
 // All requests now include auth automatically
-const results = await client.search.search.search({
-  query: 'hello world',
-  limit: 10,
-});
-
-const products = await client.products.products.list({ limit: 20 });
+const { data: contacts } = await client.crm.contacts.list();
 
 // Sign out - tokens are cleared automatically
 await client.auth.signOut();

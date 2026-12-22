@@ -64,7 +64,7 @@ This SDK is built on **contracts, not dependencies**. Use 23blocks services or b
 ```typescript
 // Use 23blocks managed services
 const client = create23BlocksClient({
-  urls: { authentication: 'https://api.23blocks.com' },
+  urls: { authentication: 'https://auth.api.us.23blocks.com' },
   apiKey: 'your-api-key',
 });
 
@@ -111,20 +111,41 @@ import { create23BlocksClient } from '@23blocks/sdk';
 
 // Create client - that's it!
 const client = create23BlocksClient({
-  urls: { authentication: 'https://api.yourapp.com' },
   apiKey: 'your-api-key',
+  urls: {
+    authentication: 'https://auth.api.us.23blocks.com',
+    crm: 'https://crm.api.us.23blocks.com',
+  },
 });
 
 // Sign in - tokens are stored automatically
 await client.auth.signIn({ email: 'user@example.com', password: 'password' });
 
 // All subsequent requests include auth automatically
-const products = await client.products.products.list();
 const user = await client.auth.getCurrentUser();
+const { data: contacts } = await client.crm.contacts.list();
 
 // Sign out - tokens are cleared automatically
 await client.auth.signOut();
 ```
+
+### API addresses
+
+Each 23blocks service has its own address. There is no single base address.
+
+| Key in `urls` | Address |
+|---------------|---------|
+| `authentication` | `https://auth.api.us.23blocks.com` |
+| `crm` | `https://crm.api.us.23blocks.com` |
+| `sales` | `https://sales.api.us.23blocks.com` |
+| `files` | `https://files.api.us.23blocks.com` |
+| `forms` | `https://forms.api.us.23blocks.com` |
+| `jarvis` | `https://jarvis.api.us.23blocks.com` |
+| `conversations` | `https://conversations.api.us.23blocks.com` |
+
+These are the services that are available now. The SDK also has packages for services that are not running at this time. `GET /health` on an address answers 200 when the service is available.
+
+The SDK sends your API key in the `X-Api-Key` header and, after sign-in, the access token in `Authorization: Bearer <token>`.
 
 > **Works with any compatible backend!** Use [23blocks managed services](https://23blocks.com) for instant setup, or implement the [JSON:API contract](https://23blocks.com/frontend-sdk) on your own servers.
 
